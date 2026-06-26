@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ServiceOps — V2 · Swap + hide/edge-reveal</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root { --rail: 64px; --rail-x: 224px; --snav: 280px; }
+  * { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .transition-w { transition: width .28s cubic-bezier(.4,0,.2,1), transform .28s cubic-bezier(.4,0,.2,1), opacity .2s ease; }
+  .scrollthin::-webkit-scrollbar { width: 6px; }
+  .scrollthin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+  .ico { width:20px;height:20px;stroke-width:1.7; }
+  .peek-shadow { box-shadow: 8px 0 28px -8px rgba(15,23,42,.22); }
+  .grp { font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#94a3b8;font-weight:600; }
+  #settingsNav { transition: width .3s cubic-bezier(.4,0,.2,1); overflow:hidden; }
+</style>
+</head>
+<body class="bg-slate-100 h-screen overflow-hidden text-slate-800 flex flex-col">
+
+<!-- ============ GLOBAL TOP BAR (constant) ============ -->
+<header class="h-14 bg-white border-b border-slate-200 flex items-center gap-3 px-3.5 shrink-0 z-40">
+  <!-- consistent sidebar toggle (panel-left) — same icon & position for BOTH navs -->
+  <button onclick="toggleNav()" id="navToggle" class="text-slate-500 hover:text-slate-900 shrink-0 w-9 h-9 grid place-items-center rounded-lg hover:bg-slate-100" title="Show / hide navigation">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="5.4" y1="8.5" x2="6.8" y2="8.5"/><line x1="5.4" y1="12" x2="6.8" y2="12"/><line x1="5.4" y1="15.5" x2="6.8" y2="15.5"/></svg>
+  </button>
+  <div class="flex items-center gap-2 shrink-0">
+    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 to-blue-600 grid place-items-center text-white font-bold text-sm">m</div>
+    <span class="font-semibold text-slate-700 text-lg tracking-tight">motadata</span>
+  </div>
+  <div class="ml-auto flex items-center gap-1.5 text-slate-500">
+    <button class="px-3 py-1.5 rounded-lg border border-slate-200 text-sm flex items-center gap-1.5 hover:bg-slate-50 text-slate-600"><span class="text-blue-500">✦</span> Ask AI</button>
+    <button class="w-9 h-9 rounded-lg bg-blue-600 text-white grid place-items-center hover:bg-blue-700 text-lg leading-none">＋</button>
+    <button class="w-9 h-9 rounded-lg grid place-items-center hover:bg-slate-100" title="Calendar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button>
+    <button class="w-9 h-9 rounded-lg grid place-items-center hover:bg-slate-100 relative" title="Notifications"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="absolute top-1.5 right-1.5 w-4 h-4 bg-red-500 text-white text-[9px] rounded-full grid place-items-center">5</span></button>
+    <button class="w-9 h-9 rounded-lg grid place-items-center hover:bg-slate-100" title="Settings"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    <div class="w-8 h-8 rounded-full bg-blue-600 text-white grid place-items-center text-xs font-semibold ml-1">AS</div>
+  </div>
+</header>
+
+<div class="flex flex-1 min-h-0 relative">
+
+  <!-- ============ MODULE RAIL (platform) ============ -->
+  <aside id="rail" class="transition-w bg-white border-r border-slate-200 flex flex-col shrink-0 z-30" style="width:var(--rail)">
+    <nav class="flex-1 py-2 px-2 overflow-y-auto scrollthin" id="modnav"></nav>
+    <div class="railLabel px-4 py-2 flex items-center gap-2 text-slate-400 overflow-hidden">
+      <div class="w-4 h-4 rounded-full border-2 border-sky-400 shrink-0"></div>
+      <span class="text-xs font-semibold tracking-wide whitespace-nowrap">ServiceOps</span>
+    </div>
+    <div class="border-t border-slate-100 p-2">
+      <button onclick="enterSettings()" id="gearBtn" class="moditem w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100">
+        <svg class="ico shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="railLabel whitespace-nowrap">Settings</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ SETTINGS NAV (replaces module rail in settings) ============ -->
+  <aside id="settingsNav" class="bg-white border-r border-slate-200 flex-col shrink-0 z-30" style="width:var(--snav); display:none">
+    <div class="px-3 pt-3 pb-2 shrink-0">
+      <button onclick="backToApp()" class="flex items-center gap-1.5 text-sm text-slate-600 hover:text-blue-600 mb-3 px-1 font-medium">
+        <svg class="ico" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg> Back to app
+      </button>
+      <div class="relative">
+        <svg class="ico absolute left-2.5 top-2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+        <input placeholder="Set SLA…" class="w-full text-sm bg-white border border-slate-200 rounded-lg pl-9 pr-2 py-2 outline-none focus:ring-2 ring-blue-200"/>
+      </div>
+    </div>
+    <nav class="flex-1 py-1 overflow-y-auto scrollthin" id="setnav"></nav>
+  </aside>
+
+  <!-- ============ EDGE-REVEAL HOVER ZONE (shown only when nav is hidden) ============ -->
+  <div id="edgeZone" onmouseenter="revealNav()" class="hidden absolute left-0 top-0 h-full w-2.5 z-30 cursor-pointer group">
+    <div class="h-full w-full bg-gradient-to-r from-slate-200/70 to-transparent group-hover:from-blue-300/70"></div>
+  </div>
+
+  <!-- ============ MAIN ============ -->
+  <main class="flex-1 flex flex-col min-w-0 bg-slate-50">
+    <header id="pageHeader" class="h-14 bg-white border-b border-slate-200 flex items-center gap-3 px-5 shrink-0 z-10">
+      <div id="breadcrumb" class="flex items-center gap-2 text-sm min-w-0"></div>
+      <div class="ml-auto flex items-center gap-3 text-slate-400"><span class="text-xs hidden sm:block">Fri, Jun 26, 2026</span></div>
+    </header>
+    <section id="body" class="flex-1 overflow-y-auto scrollthin p-6"></section>
+  </main>
+</div>
+
+<!-- ============ MODULE HOVER FLYOUT ============ -->
+<div id="flyout" class="hidden fixed z-50 bg-white border border-slate-200 rounded-xl shadow-xl py-2 min-w-[244px]"></div>
+
+<!-- ============ PROTOTYPE HINT (bottom) ============ -->
+<div id="hintbar" class="shrink-0 bg-slate-900 text-white text-[13px] px-4 py-2.5 flex items-center gap-3 z-50">
+  <a href="index.html" class="shrink-0 text-slate-300 hover:text-white">← Versions</a>
+  <span class="font-semibold text-sky-300 shrink-0">V2 · Swap nav + hide / edge-reveal</span>
+  <span class="text-slate-600">|</span>
+  <span id="hinttext" class="text-slate-200">Same <b>sidebar icon</b> toggles both navs. Enter Settings → the rail is <b>replaced</b> by the settings nav. Hide it, then hover the <b>far-left edge</b> to reveal it temporarily.</span>
+  <button onclick="document.getElementById('hintbar').remove()" class="ml-auto text-slate-400 hover:text-white shrink-0">✕</button>
+</div>
+
+<script>
+// ---------- data ----------
+const MODULES = [
+  ["Dashboard","M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"],
+  ["Requests","M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"],
+  ["Problems","M12 9v2m0 4h.01M5 19h14a2 2 0 001.84-2.75L13.74 4a2 2 0 00-3.5 0L3.2 16.25A2 2 0 005 19z"],
+  ["Changes","M4 4v5h.6M20 20v-5h-.6M5 9a7 7 0 0112-3m2 9a7 7 0 01-12 3"],
+  ["Assets","M9 17v-6h6v6m-3-9V5m-7 4h14a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7a2 2 0 012-2z"],
+  ["CMDB","M4 7v10c0 1.1 3.6 2 8 2s8-.9 8-2V7M4 7c0 1.1 3.6 2 8 2s8-.9 8-2M4 7c0-1.1 3.6-2 8-2s8 .9 8 2"],
+  ["Knowledge","M12 6.25C10.8 5.5 9 5 7 5 5.5 5 4 5.3 3 5.8v12C4 17.3 5.5 17 7 17c2 0 3.8.5 5 1.25M12 6.25C13.2 5.5 15 5 17 5c1.5 0 3 .3 4 .8v12c-1-.5-2.5-.8-4-.8-2 0-3.8.5-5 1.25M12 6.25v12"],
+  ["Reports","M9 19v-6m4 6V9m4 10V5M5 19h14"],
+];
+const SUBMODULES = {
+  Requests: ["All Requests","My Requests","Unassigned","Approvals","Archived"],
+  Assets: ["Hardware Assets","Software Assets","Non-IT Assets","Consumable Assets","Software Licenses","Software Meter","Contracts","Purchases"],
+  CMDB: ["CI Explorer","CI Types","Relationships","Service Maps"],
+  Reports: ["Dashboards","Scheduled Reports","Query Reports","Exports"],
+};
+const SETTINGS = [
+  ["__g","Intelligent Automation"],["Automation","",true],["AI","",true],
+  ["__g","Platform Configuration"],["Users","",true],["Organization","",true],["Support Channels","",true],["User Survey","",true],
+  ["__g","Service Desk"],["Request Management","",true],["Service Catalog","",true],["SLA","fullwidth"],
+  ["Problem Management","",true],["Change Management","",true],["Knowledge Management","",true],["Task Management","",true],
+  ["__g","IT Operations"],["Discovery","",true],["Monitoring","",true],
+];
+const USERS=[["Aarav Shah","Admin","aarav@acme.com","Active"],["Priya Nair","Technician","priya@acme.com","Active"],["Karthik Madhvan","Requester","karthik@acme.com","Active"],["Diana Prince","Technician","diana@acme.com","Inactive"],["Harsh Patil","Approver","harsh@acme.com","Active"],["Coco Lee","Requester","coco@acme.com","Active"]];
+
+// ---------- state ----------
+let railOpen=false, inSettings=false, navHidden=false;
+let activeModule="Dashboard", activeSetting="Overview", detail=null;
+
+// ---------- module rail ----------
+const modnav=document.getElementById('modnav');
+MODULES.forEach(([name,d])=>{
+  const b=document.createElement('button');
+  b.className="moditem w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100";
+  b.dataset.mod=name;
+  const hasSub=!!SUBMODULES[name];
+  b.innerHTML=`<svg class="ico shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="${d}"/></svg><span class="railLabel whitespace-nowrap flex-1 text-left">${name}</span>${hasSub?'<svg class="railLabel ico shrink-0 text-slate-300" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 6l6 6-6 6"/></svg>':''}`;
+  b.onclick=()=>{ if(hasSub) showFlyout(b,name); else selectModule(name); };
+  b.addEventListener('mouseenter',()=>{ if(hasSub) showFlyout(b,name); else hideFlyoutSoon(); });
+  b.addEventListener('mouseleave',hideFlyoutSoon);
+  modnav.appendChild(b);
+});
+
+// ---------- module hover flyout ----------
+const flyout=document.getElementById('flyout');
+let flyTimer=null;
+function showFlyout(btn,name){
+  const subs=SUBMODULES[name]; if(!subs) return;
+  clearTimeout(flyTimer);
+  const r=btn.getBoundingClientRect();
+  flyout.style.left=(r.right+6)+'px';
+  flyout.style.top=Math.min(r.top, window.innerHeight-subs.length*40-60)+'px';
+  flyout.innerHTML=`<div class="px-4 pb-2 mb-1 border-b border-slate-100 text-sm font-semibold text-slate-700">${name}</div>`+
+    subs.map(s=>`<button onclick="pickSub('${name}','${s}')" class="w-full text-left px-4 py-2 text-sm text-slate-600 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>${s}</button>`).join("");
+  flyout.classList.remove('hidden');
+}
+function hideFlyoutSoon(){ flyTimer=setTimeout(()=>flyout.classList.add('hidden'),200); }
+flyout.addEventListener('mouseenter',()=>clearTimeout(flyTimer));
+flyout.addEventListener('mouseleave',hideFlyoutSoon);
+function pickSub(mod,sub){ flyout.classList.add('hidden'); selectModule(mod); document.getElementById('breadcrumb').innerHTML=`<span class="text-slate-500">${mod}</span><span class="text-slate-300">/</span><span class="font-semibold text-slate-800">${sub}</span>`; }
+
+// ---------- gear hover flyout (settings categories) ----------
+function settingsCategories(){
+  const cats=[]; let cur=null;
+  SETTINGS.forEach(([name,flag])=>{ if(name==="__g"){cur={title:flag,items:[]};cats.push(cur);} else if(cur){cur.items.push(name);} });
+  return cats;
+}
+function showGearFlyout(btn){
+  clearTimeout(flyTimer);
+  const cats=settingsCategories(), r=btn.getBoundingClientRect();
+  flyout.innerHTML=`<div class="px-4 pb-2 mb-1 border-b border-slate-100 flex items-center justify-between"><span class="text-sm font-semibold text-slate-700">Settings</span><button onclick="enterSettings()" class="text-[11px] text-blue-600 hover:underline">Open all</button></div>`+
+    cats.map(c=>`<button onclick="enterSettingsCat('${c.items[0]}')" class="w-full text-left px-4 py-2 hover:bg-blue-50 group flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-blue-500"></span><span class="flex-1"><span class="block text-sm text-slate-700 group-hover:text-blue-700">${c.title}</span><span class="block text-[11px] text-slate-400">${c.items.length} settings</span></span></button>`).join("");
+  flyout.classList.remove('hidden');
+  const h=flyout.offsetHeight;
+  flyout.style.left=(r.right+6)+'px';
+  flyout.style.top=Math.max(8, Math.min(r.bottom - h, window.innerHeight - h - 8))+'px';
+}
+function enterSettingsCat(item){ flyout.classList.add('hidden'); enterSettings(); const row=SETTINGS.find(s=>s[0]===item); selectSetting(item,row?row[1]:""); }
+// (gear hover popover removed — clicking the gear enters Settings directly)
+
+// ---------- settings nav list ----------
+const setnav=document.getElementById('setnav');
+function buildSettings(){
+  setnav.innerHTML="";
+  setnav.appendChild(setItem("Overview","",false));
+  SETTINGS.forEach(([name,flag,arrow])=>{
+    if(name==="__g"){const h=document.createElement('div');h.className="grp px-4 pt-4 pb-1";h.textContent=flag;setnav.appendChild(h);return;}
+    setnav.appendChild(setItem(name,flag,arrow));
+  });
+}
+function setItem(name,flag,arrow){
+  const b=document.createElement('button');
+  const active=name===activeSetting && !detail;
+  b.className=`flex items-center gap-2 px-4 py-2 text-sm rounded-md mx-2 ${active?'bg-blue-50 text-blue-700 font-medium':'text-slate-600 hover:bg-slate-100'}`;
+  b.style.width="calc(100% - 16px)";
+  b.innerHTML=`<span class="flex-1 text-left">${name}</span>${flag==="fullwidth"?'<span class="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">full-width</span>':''}${arrow?'<svg class="ico text-slate-300" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 6l6 6-6 6"/></svg>':''}`;
+  b.onclick=()=>selectSetting(name,flag);
+  return b;
+}
+
+// ---------- nav mechanics ----------
+function toggleNav(){
+  if(inSettings){ navHidden=!navHidden; applyNav(); }   // settings: hide / show (full) + edge-reveal
+  else { railOpen=!railOpen; applyRail(); }              // platform: expand / collapse to icons (as is)
+}
+function applyRail(){
+  const r=document.getElementById('rail');
+  r.style.width = railOpen ? "var(--rail-x)" : "var(--rail)";
+  document.querySelectorAll('.railLabel').forEach(e=>{ e.style.opacity=railOpen?"1":"0"; e.style.maxWidth=railOpen?"160px":"0"; e.style.transition="opacity .2s, max-width .25s"; e.style.overflow="hidden"; });
+  document.querySelectorAll('.moditem').forEach(b=>{ b.classList.toggle('justify-center', !railOpen); b.classList.toggle('px-3', railOpen); if(!railOpen){ b.setAttribute('title', b.dataset.mod || 'Settings'); } else { b.removeAttribute('title'); } });
+}
+function applyNav(){
+  const rail=document.getElementById('rail'), snav=document.getElementById('settingsNav'), edge=document.getElementById('edgeZone');
+  // reset any overlay styling on the settings nav
+  snav.style.position=''; snav.style.left=''; snav.style.top=''; snav.style.height=''; snav.style.zIndex=''; snav.classList.remove('peek-shadow'); snav.onmouseleave=null;
+  if(inSettings){
+    rail.style.display='none';
+    snav.style.display='flex';                                                     // stay in flow; animate width
+    if(navHidden){ snav.style.width='0'; snav.style.borderRightWidth='0'; edge.classList.remove('hidden'); }
+    else { snav.style.width='var(--snav)'; snav.style.borderRightWidth='1px'; edge.classList.add('hidden'); }
+  } else {
+    rail.style.display='flex'; snav.style.display='none'; snav.style.width='0'; edge.classList.add('hidden');
+    applyRail();
+  }
+}
+function revealNav(){
+  if(!(inSettings && navHidden)) return;
+  const snav=document.getElementById('settingsNav');
+  snav.style.display='flex'; snav.style.width='var(--snav)'; snav.style.borderRightWidth='1px';
+  snav.style.position='absolute'; snav.style.left='0'; snav.style.top='0'; snav.style.height='100%'; snav.style.zIndex='40';
+  snav.classList.add('peek-shadow');
+  snav.onmouseleave=()=>{ if(navHidden) applyNav(); };
+}
+
+// ---------- navigation ----------
+function selectModule(name){ activeModule=name; inSettings=false; detail=null; applyNav(); paintActive(); renderBody(); }
+function enterSettings(){
+  inSettings=true; navHidden=false; activeSetting="Overview"; detail=null;
+  buildSettings(); applyNav(); paintActive(); renderBody();
+  setHint("Settings <b>replaced</b> the module rail. Hit the <b>sidebar icon</b> (top-left) to hide it — content goes full-width. Then hover the <b>far-left edge</b> to reveal it temporarily.");
+}
+function backToApp(){ inSettings=false; navHidden=false; detail=null; applyNav(); paintActive(); renderBody(); }
+function selectSetting(name,flag){
+  activeSetting=name; detail=null;
+  // full-width pages (SLA) auto-hide the nav (animated); any other page brings it back
+  navHidden = (flag==="fullwidth");
+  buildSettings(); applyNav(); renderBody();
+}
+
+// ---------- active states ----------
+function paintActive(){
+  document.querySelectorAll('.moditem').forEach(b=>{ const on=!inSettings && b.dataset.mod===activeModule; b.className=`moditem w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100 ${on?'!bg-blue-50 !text-blue-700 font-medium':''}`; });
+  const gear=document.getElementById('gearBtn'); gear.className=`moditem w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-100 ${inSettings?'!bg-blue-50 !text-blue-700 font-medium':'text-slate-600'}`;
+  if(!inSettings) applyRail();
+  paintBreadcrumb();
+}
+function paintBreadcrumb(){
+  const bc=document.getElementById('breadcrumb'), hdr=document.getElementById('pageHeader');
+  if(inSettings){ hdr.style.display='none'; return; }   // settings title lives in the body
+  hdr.style.display='flex';
+  bc.innerHTML=`<span class="font-semibold text-slate-800">${activeModule}</span>`;
+}
+
+// ---------- body ----------
+function renderBody(){
+  const body=document.getElementById('body');
+  if(!inSettings){ body.innerHTML=dashboard(); return; }
+  if(detail){ body.innerHTML=detailPage(detail); return; }
+  if(activeSetting==="SLA"){ body.innerHTML=slaFullWidth(); return; }
+  if(activeSetting==="Overview"){ body.innerHTML=settingsOverview(); return; }
+  if(activeSetting==="Users"){ body.innerHTML=usersListing(); return; }
+  body.innerHTML=genericSetting(activeSetting);
+}
+function openDetail(setting,name){ detail={setting,name}; buildSettings(); renderBody(); }
+function closeDetail(){ detail=null; buildSettings(); renderBody(); }
+function dashboard(){
+  return `<div class="max-w-6xl"><h1 class="text-xl font-semibold mb-1">${activeModule}</h1><p class="text-slate-500 text-sm mb-5">Platform view — the module rail uses expand/collapse (icons), unchanged.</p>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-5">${["Overdue 0","Due 24h 0","Open 1","Unassigned 0","My Open 0","Urgent 0"].map(t=>{const[a,b]=t.split(/ (?=\d)/);return `<div class="bg-white border border-slate-200 rounded-xl p-4"><div class="text-2xl font-bold">${b}</div><div class="text-xs text-slate-500 mt-1">${a}</div></div>`}).join("")}</div>
+    <div class="grid md:grid-cols-3 gap-4">${["Open by Status","Open by Priority","Open by Technician"].map(t=>`<div class="bg-white border border-slate-200 rounded-xl p-4 h-52"><div class="text-sm font-medium mb-3">${t}</div><div class="w-24 h-24 rounded-full bg-gradient-to-br from-sky-400 to-blue-500 mx-auto mt-4"></div></div>`).join("")}</div></div>`;
+}
+function settingsOverview(){
+  return `<div class="max-w-5xl"><h1 class="text-xl font-semibold">Overview</h1><p class="text-slate-500 text-sm mb-6">Centralized hub to manage and configure all ITSM settings and modules.</p>
+    <h2 class="font-semibold mb-3">Frequently Used Modules</h2>
+    <div class="grid md:grid-cols-3 gap-3 mb-7">${[["Workflow","Automate processes with rule-based routing."],["SLA","Set service agreements to measure performance."],["Incident Schedules","Automate recurring incidents."]].map(([t,d])=>`<div class="bg-white border border-slate-200 rounded-xl p-4"><div class="w-9 h-9 rounded-lg bg-blue-50 grid place-items-center text-blue-600 mb-3">⚙</div><div class="font-medium text-sm">${t}</div><div class="text-xs text-slate-500 mt-1">${d}</div></div>`).join("")}</div>
+    <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 text-sm text-sky-800">Hide the settings nav with the sidebar icon, then hover the far-left edge to reveal it over this content.</div></div>`;
+}
+function genericSetting(name){
+  return `<div class="max-w-4xl"><h1 class="text-xl font-semibold">${name}</h1><p class="text-slate-500 text-sm mb-6">Configure ${name.toLowerCase()} for your ServiceOps instance.</p>
+    <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">${[1,2,3,4].map(i=>`<div class="flex items-center justify-between px-5 py-4"><div><div class="text-sm font-medium">${name} setting ${i}</div><div class="text-xs text-slate-500">Description for option ${i}.</div></div><div class="w-10 h-6 rounded-full ${i%2?'bg-blue-500':'bg-slate-200'} relative"><div class="w-5 h-5 bg-white rounded-full absolute top-0.5 ${i%2?'right-0.5':'left-0.5'} shadow"></div></div></div>`).join("")}</div></div>`;
+}
+function usersListing(){
+  return `<div class="max-w-5xl"><div class="flex items-center justify-between mb-4"><div><h1 class="text-xl font-semibold">Users</h1><p class="text-slate-500 text-sm">Click a user to open their detail page.</p></div><button class="bg-blue-600 text-white text-sm px-4 py-2 rounded-lg">+ New User</button></div>
+    <div class="bg-white border border-slate-200 rounded-xl overflow-hidden"><table class="w-full text-sm"><thead class="bg-slate-50 text-slate-500 text-left"><tr>${["Name","Role","Email","Status",""].map(h=>`<th class="px-4 py-3 font-medium">${h}</th>`).join("")}</tr></thead>
+    <tbody class="divide-y divide-slate-100">${USERS.map(([n,role,email,st])=>`<tr onclick="openDetail('Users','${n}')" class="hover:bg-blue-50 cursor-pointer"><td class="px-4 py-3 font-medium text-slate-800">${n}</td><td class="px-4 py-3 text-slate-500">${role}</td><td class="px-4 py-3 text-slate-500">${email}</td><td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded-full ${st==='Active'?'bg-green-50 text-green-600':'bg-slate-100 text-slate-500'}">${st}</span></td><td class="px-4 py-3 text-slate-300">›</td></tr>`).join("")}</tbody></table></div></div>`;
+}
+function detailPage(d){
+  return `<div class="max-w-4xl"><div class="flex items-center gap-3 mb-5">
+    <button onclick="closeDetail()" class="flex items-center gap-1.5 text-slate-600 hover:text-blue-600 text-sm font-medium border border-slate-200 rounded-lg px-2.5 py-1.5 hover:border-blue-300"><svg class="ico" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg>${d.setting}</button>
+    <div class="w-px h-6 bg-slate-200"></div><h1 class="text-xl font-semibold">${d.name}</h1><span class="text-xs px-2 py-0.5 rounded-full bg-green-50 text-green-600">Active</span><button class="ml-auto bg-blue-600 text-white text-sm px-4 py-2 rounded-lg">Save</button></div>
+    <div class="bg-white border border-slate-200 rounded-xl p-6 grid grid-cols-2 gap-5">${[["Full name",d.name],["Email","user@acme.com"],["Role","Technician"],["Department","IT Operations"],["Reporting to","Aarav Shah"],["Location","Ahmedabad"]].map(([l,v])=>`<div><label class="text-xs text-slate-500">${l}</label><div class="mt-1 border border-slate-200 rounded-lg px-3 py-2 text-sm">${v}</div></div>`).join("")}</div></div>`;
+}
+function slaFullWidth(){
+  return `<div class="w-full"><div class="flex items-center justify-between mb-4"><div><h1 class="text-xl font-semibold">SLA Policies</h1><p class="text-slate-500 text-sm">Wide table — hide the nav to give it the full screen.</p></div><button class="bg-blue-600 text-white text-sm px-4 py-2 rounded-lg">+ New SLA</button></div>
+    <div class="bg-white border border-slate-200 rounded-xl overflow-hidden"><table class="w-full text-sm"><thead class="bg-slate-50 text-slate-500 text-left"><tr>${["Name","Module","Priority","Response","Resolution","Business Hours","Escalation","Status"].map(h=>`<th class="px-4 py-3 font-medium">${h}</th>`).join("")}</tr></thead>
+    <tbody class="divide-y divide-slate-100">${["Critical Incident","Standard Request","VIP Service","Hardware Failure","Network Outage","Software Bug"].map((n,i)=>`<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-medium">${n}</td><td class="px-4 py-3 text-slate-500">Incident</td><td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded-full ${i%2?'bg-amber-50 text-amber-700':'bg-red-50 text-red-600'}">${i%2?'Medium':'High'}</span></td><td class="px-4 py-3 text-slate-500">${15+i*5} min</td><td class="px-4 py-3 text-slate-500">${4+i} hrs</td><td class="px-4 py-3 text-slate-500">24×7</td><td class="px-4 py-3 text-slate-500">3 levels</td><td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded-full bg-green-50 text-green-600">Active</span></td></tr>`).join("")}</tbody></table></div>
+    <p class="text-xs text-slate-400 mt-3">↖ Hide the settings nav (sidebar icon) for max width; hover the far-left edge to peek it back as an overlay.</p></div>`;
+}
+
+function setHint(t){ const h=document.getElementById('hinttext'); if(h) h.innerHTML=t; }
+
+// ---------- init ----------
+applyRail(); paintActive(); renderBody();
+</script>
+</body>
+</html>

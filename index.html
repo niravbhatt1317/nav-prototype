@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ServiceOps — Navigation Prototypes</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>*{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}</style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+
+<div class="max-w-5xl mx-auto px-6 py-12">
+  <!-- header -->
+  <div class="flex items-center gap-3 mb-2">
+    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 grid place-items-center text-white font-bold text-lg">m</div>
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">ServiceOps · Navigation Prototypes</h1>
+      <p class="text-slate-500 text-sm">Exploring how the settings side-nav, module rail, flyouts and deep pages behave together.</p>
+    </div>
+  </div>
+
+  <!-- the shared problem -->
+  <div class="bg-white border border-slate-200 rounded-2xl p-5 my-7">
+    <div class="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">The problem every version solves</div>
+    <p class="text-sm text-slate-600 leading-relaxed">
+      Platform modules collapse to an <b>icon rail</b>; Settings has a deep <b>20–30 item list</b>. On full-width settings screens we need to reclaim the list's space — but re-opening must stay obvious, and the behaviour shouldn't feel inconsistent across the two areas. Each version below takes a different stance on <b>how the settings list yields space and comes back</b>.
+    </p>
+  </div>
+
+  <!-- version cards -->
+  <div class="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-3">Versions</div>
+  <div class="grid gap-4" id="cards"></div>
+
+  <p class="text-xs text-slate-400 mt-8">Tip: open two versions in side-by-side windows to compare the same flow (Settings → SLA → Users → user detail).</p>
+</div>
+
+<script>
+const VERSIONS=[
+  {
+    id:"v1.html", tag:"V1", live:true, accent:"emerald",
+    title:"Collapsible panel + peek handle",
+    desc:"Settings list is a pinned 2nd column. It collapses to a thin handle; hover the edge to peek, click to pin. State remembered per screen. Drill-downs replace the listing with a back button.",
+    traits:["Pinned column","Peek on hover","Per-screen memory","Replace + back"]
+  },
+  {
+    id:"v2.html", tag:"V2", live:true, accent:"sky",
+    title:"Swap nav + hide / edge-reveal",
+    desc:"Module rail keeps its expand/collapse. Entering Settings REPLACES the rail with the settings nav (Back to app). One consistent sidebar icon toggles both; hide the nav and content goes full-width — hover the far-left edge to reveal it temporarily as an overlay.",
+    traits:["Swap (replace) nav","Consistent sidebar icon","Full hide","Edge-hover reveal","Auto-hide on full-width"]
+  },
+  {
+    id:"v3.html", tag:"V3", live:true, accent:"violet",
+    title:"ClickUp-style reopen (» on the rail)",
+    desc:"Two columns (module rail + settings sidebar). Collapse the sidebar with ‹ and a » animates in at the top of the icon rail (icons slide down). Hover the » to peek the sidebar as an overlay; click it to pin it back. Full-width pages auto-collapse.",
+    traits:["Two columns","» reopen on rail","Hover-peek","Animated collapse","Auto-hide on full-width"]
+  },
+];
+const ACCENT={emerald:"bg-emerald-50 text-emerald-700 border-emerald-200",sky:"bg-sky-50 text-sky-700 border-sky-200",violet:"bg-violet-50 text-violet-700 border-violet-200",slate:"bg-slate-100 text-slate-500 border-slate-200"};
+document.getElementById('cards').innerHTML=VERSIONS.map(v=>`
+  <a href="${v.live?v.id:'#'}" ${v.live?'':'onclick="return false"'} class="block bg-white border ${v.live?'border-slate-200 hover:border-blue-300 hover:shadow-md':'border-dashed border-slate-200 opacity-70 cursor-default'} rounded-2xl p-5 transition">
+    <div class="flex items-center gap-3 mb-1.5">
+      <span class="text-xs font-bold px-2 py-0.5 rounded border ${ACCENT[v.accent]}">${v.tag}</span>
+      <span class="font-semibold text-slate-800">${v.title}</span>
+      ${v.live?'<span class="ml-auto text-xs text-emerald-600 font-medium">● Live</span>':'<span class="ml-auto text-xs text-slate-400">Planned</span>'}
+    </div>
+    <p class="text-sm text-slate-500 leading-relaxed mb-3">${v.desc}</p>
+    <div class="flex flex-wrap gap-1.5">${v.traits.map(t=>`<span class="text-[11px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">${t}</span>`).join("")}</div>
+  </a>`).join("");
+</script>
+</body>
+</html>
