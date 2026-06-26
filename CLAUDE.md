@@ -28,8 +28,8 @@ No install/build. Open `index.html` in a browser (`open index.html` on macOS) an
 - The **gear hover popover** (settings categories) was intentionally **removed** from V2 and V3 — the gear clicks straight into Settings.
 
 ## Deployment
-Repo: (none yet)
-Live URL: (none yet)
+Repo: https://github.com/niravbhatt1317/nav-prototype
+Live URL: https://niravbhatt1317.github.io/nav-prototype/
 
 ## Handoff
 Latest session state is in [HANDOFF.md](HANDOFF.md) — read it first.
