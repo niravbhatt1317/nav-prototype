@@ -70,9 +70,17 @@
     <nav class="flex-1 py-1 overflow-y-auto scrollthin" id="setnav"></nav>
   </aside>
 
-  <!-- ============ EDGE-REVEAL HOVER ZONE (shown only when nav is hidden) ============ -->
-  <div id="edgeZone" onmouseenter="revealNav()" class="hidden absolute left-0 top-0 h-full w-2.5 z-30 cursor-pointer group">
-    <div class="h-full w-full bg-gradient-to-r from-slate-200/70 to-transparent group-hover:from-blue-300/70"></div>
+  <!-- ============ EDGE-REVEAL HANDLE (shown only when settings nav is hidden) ============ -->
+  <div id="edgeZone" class="hidden absolute left-0 top-0 h-full z-50 pointer-events-none">
+    <!-- thin hover strip: hover anywhere along the left edge to peek -->
+    <div onmouseenter="revealNav()" class="pointer-events-auto absolute left-0 top-0 h-full w-3 cursor-pointer group">
+      <div class="h-full w-full bg-gradient-to-r from-slate-200/50 to-transparent group-hover:from-blue-300/60 transition-colors"></div>
+    </div>
+    <!-- visible drawer handle: hover to peek, click to keep open -->
+    <button id="edgeHandle" onmouseenter="revealNav()" onclick="pinNav()" title="Show settings navigation — hover to peek, click to keep open"
+      class="transition-w pointer-events-auto absolute left-0 bottom-14 flex items-center bg-white border border-l-0 border-slate-200 rounded-r-xl shadow-md py-4 pl-1 pr-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 hover:border-blue-200">
+      <svg class="ico" style="width:19px;height:19px" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg>
+    </button>
   </div>
 
   <!-- ============ MAIN ============ -->
@@ -217,7 +225,8 @@ function applyNav(){
   if(inSettings){
     rail.style.display='none';
     snav.style.display='flex';                                                     // stay in flow; animate width
-    if(navHidden){ snav.style.width='0'; snav.style.borderRightWidth='0'; edge.classList.remove('hidden'); }
+    const handle=document.getElementById('edgeHandle');
+    if(navHidden){ snav.style.width='0'; snav.style.borderRightWidth='0'; edge.classList.remove('hidden'); if(handle) handle.style.transform='translate(0,0)'; }
     else { snav.style.width='var(--snav)'; snav.style.borderRightWidth='1px'; edge.classList.add('hidden'); }
   } else {
     rail.style.display='flex'; snav.style.display='none'; snav.style.width='0'; edge.classList.add('hidden');
@@ -226,12 +235,14 @@ function applyNav(){
 }
 function revealNav(){
   if(!(inSettings && navHidden)) return;
-  const snav=document.getElementById('settingsNav');
+  const snav=document.getElementById('settingsNav'), handle=document.getElementById('edgeHandle');
   snav.style.display='flex'; snav.style.width='var(--snav)'; snav.style.borderRightWidth='1px';
   snav.style.position='absolute'; snav.style.left='0'; snav.style.top='0'; snav.style.height='100%'; snav.style.zIndex='40';
   snav.classList.add('peek-shadow');
+  if(handle) handle.style.transform='translate(var(--snav),0)';   // ride the panel's right edge while peeking
   snav.onmouseleave=()=>{ if(navHidden) applyNav(); };
 }
+function pinNav(){ navHidden=false; applyNav(); }   // click the handle → keep the nav open
 
 // ---------- navigation ----------
 function selectModule(name){ activeModule=name; inSettings=false; detail=null; applyNav(); paintActive(); renderBody(); }

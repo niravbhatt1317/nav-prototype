@@ -1,5 +1,8 @@
 # Handoff — 2026-06-26 18:01
 
+## Location
+Project folder: `~/Claude-Projects/Service-ops/nav-prototype/` (moved here from `Personal/` on 2026-06-26). Git remote and live URL are unchanged.
+
 ## Read first
 This `CLAUDE.md` was just created — see it for full project context (especially **Structure** for what each version does, and **Key context** for the design decisions that are locked in).
 

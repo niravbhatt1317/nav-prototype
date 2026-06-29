@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ServiceOps — V2 reveal-handle icon compare</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  * { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .ico { stroke-width:1.7; }
+  /* exact handle styling lifted from v2.html */
+  .handle{
+    display:flex; align-items:center; gap:2px;
+    background:#fff; border:1px solid #e2e8f0; border-left:0;
+    border-top-right-radius:12px; border-bottom-right-radius:12px;
+    box-shadow: 6px 6px 18px -6px rgba(15,23,42,.25);
+    padding:16px 6px 16px 4px; color:#94a3b8;
+    transition:all .18s ease; cursor:pointer;
+  }
+  .handle:hover{ color:#2563eb; background:#eff6ff; border-color:#bfdbfe; }
+</style>
+</head>
+<body class="bg-slate-100 text-slate-800 p-8">
+
+<div class="max-w-5xl mx-auto">
+  <a href="index.html" class="text-sm text-slate-500 hover:text-blue-600">← Versions</a>
+  <h1 class="text-xl font-semibold mt-3 mb-1">V2 · settings-nav reveal handle — icon compare</h1>
+  <p class="text-slate-500 text-sm mb-6">Candidate icons for the handle that brings the hidden settings nav back. Real size, real styling — hover each to see the active (blue) state. This is the state shown when the settings nav is <b>hidden</b>. <span class="text-emerald-700 font-medium">B (») is the chosen direction, now live in V2.</span></p>
+
+  <div class="grid md:grid-cols-3 gap-5">
+
+    <!-- B -->
+    <div class="bg-white rounded-2xl border-2 border-emerald-300 overflow-hidden relative">
+      <span class="absolute top-3 right-3 z-10 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">✓ In use</span>
+      <div class="relative h-56 bg-slate-50 border-b border-slate-200">
+        <div class="absolute inset-0 grid place-items-center text-slate-300 text-xs text-center leading-relaxed">content area<br>(nav hidden)</div>
+        <button class="handle absolute left-0 top-1/2 -translate-y-1/2" title="hover to peek, click to keep open">
+          <svg class="ico" style="width:19px;height:19px" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg>
+        </button>
+      </div>
+      <div class="p-4">
+        <div class="text-sm font-semibold">B · Double chevron <span class="text-slate-400 font-normal">»</span></div>
+        <p class="text-xs text-slate-500 mt-1">The convention. Notion / ClickUp / Linear use this to expand a collapsed sidebar. Reads instantly as “open the panel.”</p>
+      </div>
+    </div>
+
+    <!-- D -->
+    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+      <div class="relative h-56 bg-slate-50 border-b border-slate-200">
+        <div class="absolute inset-0 grid place-items-center text-slate-300 text-xs text-center leading-relaxed">content area<br>(nav hidden)</div>
+        <button class="handle absolute left-0 top-1/2 -translate-y-1/2" title="hover to peek, click to keep open">
+          <svg class="ico" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg>
+        </button>
+      </div>
+      <div class="p-4">
+        <div class="text-sm font-semibold">D · Panel-left-open</div>
+        <p class="text-xs text-slate-500 mt-1">Same family as the top-bar toggle, but with a built-in “opening” arrow. Says “the sidebar, opening” in one glyph. Most on-brand with the system.</p>
+      </div>
+    </div>
+
+    <!-- E -->
+    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+      <div class="relative h-56 bg-slate-50 border-b border-slate-200">
+        <div class="absolute inset-0 grid place-items-center text-slate-300 text-xs text-center leading-relaxed">content area<br>(nav hidden)</div>
+        <button class="handle absolute left-0 top-1/2 -translate-y-1/2" title="hover to peek, click to keep open">
+          <svg class="ico" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="18" r="1"/></svg>
+        </button>
+      </div>
+      <div class="p-4">
+        <div class="text-sm font-semibold">E · Grip dots <span class="text-slate-400 font-normal">⋮⋮</span></div>
+        <p class="text-xs text-slate-500 mt-1">Reads as a “handle.” Caveat: grip dots conventionally mean <b>draggable</b> — here the panel slides on hover/click, so it may set the wrong expectation.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- size reference: all three together on one edge -->
+  <h2 class="text-sm font-semibold mt-9 mb-3 text-slate-600">Direct size comparison (same edge)</h2>
+  <div class="relative h-44 bg-white rounded-2xl border border-slate-200 flex items-center">
+    <div class="flex flex-col gap-4 pl-0">
+      <button class="handle" style="position:relative">
+        <svg class="ico" style="width:19px;height:19px" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg>
+      </button>
+      <button class="handle" style="position:relative">
+        <svg class="ico" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg>
+      </button>
+      <button class="handle" style="position:relative">
+        <svg class="ico" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="18" r="1"/></svg>
+      </button>
+    </div>
+    <div class="ml-6 text-xs text-slate-400 flex flex-col gap-9 pt-1">
+      <span>B · » <span class="text-emerald-600 font-medium">(in use)</span></span><span>D · panel-open</span><span>E · grip</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
